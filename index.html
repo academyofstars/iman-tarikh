@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ایمان در پیشگاه تاریخ</title>
+<meta name="claude:search" content="A Persian right-to-left archive website for the TV series Iman dar Pishgahe Tarikh by Nasser Shahinpar and Ghasem Bayat. Visitors search and browse short summaries of every episode, filter by year from a bookshelf-like chart of episode spines, switch to a one-line topic index, and open each episode on YouTube. Turquoise tile colours with a clean reading layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference archive, calm and respectful
+   IDEA a library shelf of the programme: every episode a book spine, shelved by year
+   PICTURE full-width shelf of 423 spines grouped by year; tap a year or a spine to jump
+   COLOUR white / night teal-black ground, Persian turquoise #0f7d82 fields, lapis #24479a support, pomegranate #b8323a for the newest
+   TYPE Vazirmatn 800 titles + Noto Naskh Arabic reading text
+   LAYOUT turquoise title band, shelf below it full width, sticky tools row, cards in one reading column; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1819);--ink:light-dark(#152022,#e7f1f1);--mute:light-dark(#566668,#9db3b4);--tq:light-dark(#0f7d82,#1e9ea3);--tqd:light-dark(#0a5a5e,#0d3d40);--lap:light-dark(#24479a,#6f8fe0);--acc:light-dark(#b8323a,#ff7b82);--line:light-dark(#dbe6e6,#1f3436);--card:light-dark(#f4f9f9,#102324)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+a{color:var(--lap)}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tqd);color:#fff;padding-bottom:0}
+.top h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;max-width:62ch;color:#d6eeee;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 22px;font-size:15px;color:#d6eeee}
+.stats b{display:block;font-size:26px;color:#fff;font-weight:800;line-height:1.2}
+.shelf{position:relative;height:clamp(150px,22vw,230px);background:var(--tq);border-radius:10px 10px 0 0;margin-top:4px}
+.shelf svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shelf .tip{position:absolute;top:8px;inset-inline-start:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:3px 10px;border-radius:6px;pointer-events:none;opacity:0;transition:opacity .15s}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1>ایمان در پیشگاه تاریخ</h1>
+  <p>خلاصهٔ کوتاه سخنان دکتر قاسم بیات در هر برنامه، با پیوند تماشا. برنامه‌ای از ناصر شاهین‌پر و قاسم بیات.</p>
+  <div class="stats" id="stats"><span><b>…</b>در حال بارگذاری</span></div>
+  <div class="shelf" id="shelf" aria-label="قفسهٔ برنامه‌ها بر اساس سال"><svg id="sv" role="img"></svg><div class="tip" id="tip"></div></div>
+ </div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.trow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.q{flex:1 1 260px;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font-size:16px;background:var(--card);color:var(--ink)}
+.q:focus,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:44px;padding:0 14px;border:0;background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--tq);color:#fff}
+.years{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lap);border-color:var(--lap);color:#fff}
+.count{color:var(--mute);font-size:14px;white-space:nowrap}
+@media(max-width:600px){.tools{position:static}}
+</style>
+<div class="band tools">
+ <div class="wrap">
+  <div class="trow">
+   <input class="q" id="q" type="search" placeholder="جستجو در موضوع، خلاصه یا شمارهٔ برنامه…" aria-label="جستجو">
+   <div class="seg" role="group" aria-label="نما">
+    <button id="vSum" aria-pressed="true">خلاصه‌ها</button><button id="vIdx" aria-pressed="false">فهرست موضوعات</button>
+   </div>
+   <div class="seg" role="group" aria-label="ترتیب">
+    <button id="oNew" aria-pressed="true">جدیدترین</button><button id="oOld" aria-pressed="false">قدیمی‌ترین</button>
+   </div>
+  </div>
+  <div class="trow"><div class="years" id="years"></div><span class="count" id="count"></span></div>
+ </div>
+</div>
+
+<style>
+main{padding-top:24px}
+.list{max-width:860px;margin-inline:auto;display:grid;gap:14px}
+.ep{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.ep.hl{outline:2px solid var(--acc)}
+.eh{display:flex;gap:14px;align-items:flex-start}
+.no{flex:none;min-width:58px;text-align:center;background:var(--tq);color:#fff;border-radius:8px;font-weight:800;font-size:20px;line-height:1;padding:10px 8px 8px}
+.no small{display:block;font-size:12px;font-weight:400;margin-top:4px;opacity:.85}
+.ep.new .no{background:var(--acc)}
+.ep h2{font-size:19px;line-height:1.45;margin:2px 0 0;font-weight:800}
+.dt{color:var(--mute);font-size:14px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.sm{font-family:"Noto Naskh Arabic",Vazirmatn,serif;font-size:17px;line-height:1.95;margin:12px 0 0;text-align:justify}
+.sm p{margin:0 0 8px}
+.miss{color:var(--mute);font-style:italic}
+.go{display:inline-flex;align-items:center;gap:6px;margin-top:6px;min-height:44px;font-weight:600;text-decoration:none}
+.go:hover{text-decoration:underline}
+.idx .ep{padding:10px 16px}
+.idx .eh{align-items:center}
+.idx .no{min-width:50px;font-size:16px;padding:8px 6px}
+.idx .no small{display:none}
+.idx h2{font-size:16px;font-weight:600;margin:0}
+.idx .sm,.idx .go.big{display:none}
+.idx .list{gap:6px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+.more{display:block;margin:20px auto 0;height:44px;padding:0 26px;border-radius:8px;border:1px solid var(--tq);background:var(--bg);color:var(--tq);cursor:pointer;font-weight:600}
+@media(max-width:600px){.ep{padding:14px}.eh{gap:10px}.no{min-width:50px;font-size:17px}.ep h2{font-size:17px}.sm{font-size:16px;text-align:start}}
+</style>
+<main class="band" id="main">
+ <div class="list" id="list"><p class="empty" id="load">در حال بارگذاری فهرست برنامه‌ها…</p></div>
+ <button class="more" id="more" hidden>نمایش برنامه‌های بیشتر</button>
+</main>
+
+<style>
+.about{background:var(--tqd);color:#e3f3f3}
+.about h2{color:#fff;font-size:28px;margin:0 0 10px;font-weight:800}
+.about .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.about p{font-family:"Noto Naskh Arabic",Vazirmatn,serif;font-size:17px;line-height:1.95;margin:0 0 12px}
+.about summary{cursor:pointer;font-weight:600;color:#fff;min-height:44px;display:flex;align-items:center}
+.about ul{margin:6px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.8}
+.about a{color:#fff}
+footer{padding-top:18px;padding-bottom:28px;color:var(--mute);font-size:14px}
+@media(max-width:720px){.about .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about">
+ <div class="wrap cols">
+  <div><h2>دربارهٔ برنامه</h2><div id="desc"></div>
+   <p><a href="https://www.youtube.com/playlist?list=PLgqtfcTR-OLbIOgE4PbmnB56h-tmVNYD0">همهٔ برنامه‌ها در یوتیوب ↗</a></p></div>
+  <div><details open><summary>نمونه‌هایی از مطالبی که تاکنون مورد توجه بوده‌اند</summary><ul id="samples"></ul></details></div>
+ </div>
+</section>
+<footer class="band"><div class="wrap">«ایمان در پیشگاه تاریخ»، برنامه‌ای از ناصر شاهین‌پر و قاسم بیات. خلاصه‌ها فقط سخنان دکتر بیات را در بر می‌گیرند. آخرین به‌روزرسانی: <span dir="ltr">12-15-2026</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ۀة]/g,'ه').replace(/[ً-ٰٟ]/g,'').replace(/‌/g,' ').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).toLowerCase();
+let EPS=[],years=[],st={q:'',y:0,old:false,idx:false,shown:40};
+try{const v=localStorage.getItem('ipt-view');if(v)Object.assign(st,JSON.parse(v),{q:'',shown:40})}catch(e){}
+const save=()=>{try{localStorage.setItem('ipt-view',JSON.stringify({y:st.y,old:st.old,idx:st.idx}))}catch(e){}};
+const missing=t=>/موجود نیست|در فایل نیست|حضور ندارد/.test(t);
+
+function filtered(){
+  const q=norm(st.q.trim());
+  let r=EPS.filter(e=>(!st.y||e.y===st.y)&&(!q||e.k.includes(q)||String(e.n)===q));
+  return st.old?r.slice().reverse():r;
+}
+function card(e,i){
+  const paras=e.s?e.s.split('\n').map(p=>`<p>${esc(p)}</p>`).join(''):`<p class="miss">خلاصه‌ای برای این برنامه موجود نیست.</p>`;
+  return `<article class="ep${e===EPS[0]?' new':''}" id="${e.id}">
+   <div class="eh"><div class="no">${e.n}<small>${e.y}</small></div>
+   <div><h2>${esc(e.t||'—')}</h2><div class="dt">${esc(e.d)}</div></div></div>
+   <div class="sm">${paras}</div>
+   ${e.u?`<a class="go big" href="${esc(e.u)}" target="_blank" rel="noopener">▶ تماشا در یوتیوب</a>`:''}
+  </article>`;
+}
+function render(){
+  const r=filtered();
+  document.body.classList.toggle('idx',st.idx);
+  const n=st.idx?r.length:Math.min(r.length,st.shown);
+  $('list').innerHTML=r.length?r.slice(0,n).map(card).join(''):`<p class="empty">برنامه‌ای با این جستجو پیدا نشد.</p>`;
+  $('more').hidden=n>=r.length;
+  $('count').textContent=`${r.length} برنامه`;
+  $('vSum').setAttribute('aria-pressed',!st.idx);$('vIdx').setAttribute('aria-pressed',st.idx);
+  $('oNew').setAttribute('aria-pressed',!st.old);$('oOld').setAttribute('aria-pressed',st.old);
+  for(const b of document.querySelectorAll('.chip'))b.setAttribute('aria-pressed',+b.dataset.y===st.y);
+  draw();
+}
+function chips(){
+  $('years').innerHTML=[0,...years.slice().reverse()].map(y=>`<button class="chip" data-y="${y}">${y||'همه'}</button>`).join('');
+}
+const sv=$('sv'),tip=$('tip');
+function draw(){
+  if(!EPS.length)return;
+  const W=sv.clientWidth,H=sv.clientHeight,pad=12,lab=W<520?22:28,gap=W<520?6:12;
+  const groups=years.map(y=>EPS.filter(e=>e.y===y).slice().reverse());
+  const total=EPS.length,inner=W-pad*2-gap*(groups.length-1),sw=inner/total;
+  let x=W-pad,out='',seed=7;
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  groups.forEach((g,gi)=>{
+    const gw=g.length*sw,x0=x-gw,y=years[gi],on=!st.y||st.y===y;
+    out+=`<rect x="${x0-2}" y="${H-lab-4}" width="${gw+4}" height="4" fill="rgba(0,0,0,.28)"/>`;
+    g.forEach((e,i)=>{
+      const h=(H-lab-pad-10)*(.62+.38*rnd()),xx=x-(i+1)*sw;
+      const fill=e===EPS[0]?'#ff7b82':(i%3===0?'#e9f6f6':i%3===1?'#bfe4e5':'#8fd0d2');
+      out+=`<rect data-i="${EPS.indexOf(e)}" x="${xx.toFixed(2)}" y="${(H-lab-4-h).toFixed(1)}" width="${Math.max(sw-(sw>3?1:0),.6).toFixed(2)}" height="${h.toFixed(1)}" fill="${fill}" opacity="${on?1:.3}" style="cursor:pointer"/>`;
+    });
+    const t=W<520?"'"+String(y).slice(2):y;
+    out+=`<text x="${x-gw/2}" y="${H-8}" text-anchor="middle" font-size="${W<520?12:14}" fill="#fff" font-weight="${st.y===y?800:400}" data-y="${y}" style="cursor:pointer">${t}</text>`;
+    x=x0-gap;
+  });
+  sv.innerHTML=out;
+}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+function jump(e){
+  st.q='';$('q').value='';st.y=0;st.shown=Math.max(st.shown,EPS.indexOf(e)+10);if(st.old)st.shown=EPS.length;
+  render();const el=$(e.id);if(el){el.scrollIntoView({block:'start'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2500)}
+}
+sv.addEventListener('click',ev=>{const t=ev.target;
+  if(t.dataset.i){const e=EPS[+t.dataset.i];history.replaceState(null,'','#'+e.id);jump(e)}
+  else if(t.dataset.y){st.y=st.y===+t.dataset.y?0:+t.dataset.y;st.shown=40;save();render()}});
+sv.addEventListener('mousemove',ev=>{const i=ev.target.dataset.i;if(i){const e=EPS[+i];tip.textContent=`${e.n} · ${e.t||''}`;tip.style.opacity=1}else tip.style.opacity=0});
+sv.addEventListener('mouseleave',()=>tip.style.opacity=0);
+$('years').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;st.y=+b.dataset.y;st.shown=40;save();render()});
+let tq;$('q').addEventListener('input',ev=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=ev.target.value;st.shown=40;render()},150)});
+$('vSum').onclick=()=>{st.idx=false;save();render()};$('vIdx').onclick=()=>{st.idx=true;save();render()};
+$('oNew').onclick=()=>{st.old=false;save();render()};$('oOld').onclick=()=>{st.old=true;save();render()};
+$('more').onclick=()=>{st.shown+=60;render()};
+function fromHash(){const m=location.hash.match(/^#(e\d+(?:-\d+)?)$/);if(m){const e=EPS.find(x=>x.id===m[1]);if(e)jump(e)}}
+addEventListener('hashchange',fromHash);
+
+(async()=>{
+  try{
+    const res=await fetch('eps.json');const rd=res.body.getReader();let got=0,parts=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`در حال بارگذاری… ${Math.round(got/1024)} کیلوبایت`}
+    const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+    const data=JSON.parse(new TextDecoder().decode(buf));
+    const seen={};
+    EPS=data.eps.map(e=>{seen[e.n]=(seen[e.n]||0)+1;return {...e,id:'e'+e.n+(seen[e.n]>1?'-'+seen[e.n]:''),k:norm(e.n+' '+e.t+' '+e.s+' '+e.d)}});
+    years=[...new Set(EPS.map(e=>e.y))].sort((a,b)=>a-b);
+    const have=EPS.filter(e=>e.s&&!missing(e.s)).length;
+    $('stats').innerHTML=`<span><b>${EPS[0].n}</b>برنامه تا کنون</span><span><b>${have}</b>خلاصه</span><span><b dir="ltr">${years[0]}–${years.at(-1)}</b>سال‌های پخش</span><span><b dir="ltr">${esc(EPS[0].d)}</b>آخرین برنامه</span>`;
+    $('desc').innerHTML=data.meta.desc.map(p=>`<p>${esc(p)}</p>`).join('');
+    $('samples').innerHTML=data.meta.samples.map(p=>`<li>${esc(p)}</li>`).join('');
+    chips();render();fromHash();
+  }catch(err){$('list').innerHTML=`<p class="empty">بارگذاری فهرست ممکن نشد. لطفاً صفحه را دوباره باز کنید.</p>`}
+})();
+}
+</script>
+</body>
+</html>
